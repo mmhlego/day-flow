@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/BottomSheet";
-import { saveTimeline } from "@/lib/db";
+import * as api from "@/lib/api";
+import { Timeline } from "@/lib/types";
 
 interface NewTimelineSheetProps {
   open: boolean;
@@ -31,15 +32,16 @@ export default function NewTimelineSheet({
   const today = dateStr(new Date());
   const tomorrow = dateStr(new Date(Date.now() + 86400000));
 
-  function handleCreate() {
+  async function handleCreate() {
     if (!selectedDate) return;
-    saveTimeline({
-      id: selectedDate,
+    const timeline: Timeline = {
       date: selectedDate,
       title: title.trim() || "Untitled",
       people: [],
       events: [],
-    });
+      nextId: 1,
+    };
+    await api.createTimeline(timeline);
     reset();
     onCreated();
     router.push(`/${selectedDate}`);

@@ -1,21 +1,21 @@
 export interface Person {
-  id: string;
+  id: number;
   name: string;
   color: string;
 }
 
 export interface TimelineEvent {
-  id: string;
+  id: number;
   time: string;
   title: string;
-  personIds: string[];
+  personIds: number[];
   completedAt: string | null;
 }
 
 export interface Timeline {
-  id: string;
   date: string;
   title: string;
   people: Person[];
   events: TimelineEvent[];
+  nextId: number;
 }

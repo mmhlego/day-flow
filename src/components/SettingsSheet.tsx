@@ -3,7 +3,7 @@
 import { useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import { Timeline, Person } from "@/lib/types";
-import { randomColor, generateId } from "@/lib/utils";
+import { randomColor } from "@/lib/utils";
 
 const PRESET_COLORS = [
   "#EF4444",
@@ -36,24 +36,27 @@ export default function SettingsSheet({
   const [newName, setNewName] = useState("");
   const [newColor, setNewColor] = useState(randomColor());
 
+  const [nextId, setNextId] = useState(timeline.nextId);
+
   function addPerson() {
     if (!newName.trim()) return;
     const person: Person = {
-      id: generateId(),
+      id: nextId,
       name: newName.trim(),
       color: newColor,
     };
     setPeople((prev) => [...prev, person]);
+    setNextId((prev) => prev + 1);
     setNewName("");
     setNewColor(randomColor());
   }
 
-  function removePerson(id: string) {
+  function removePerson(id: number) {
     setPeople((prev) => prev.filter((p) => p.id !== id));
   }
 
   function handleSave() {
-    onSave({ ...timeline, title: title.trim() || timeline.title, people });
+    onSave({ ...timeline, title: title.trim() || timeline.title, people, nextId });
     onClose();
   }
 
@@ -94,16 +97,7 @@ export default function SettingsSheet({
                   className="shrink-0 p-1 rounded text-gray-500 hover:text-red-400 transition-colors"
                   aria-label="Remove"
                 >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>

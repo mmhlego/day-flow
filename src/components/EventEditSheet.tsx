@@ -11,7 +11,7 @@ interface EventEditSheetProps {
   event: TimelineEvent | null;
   people: Person[];
   onSave: (event: TimelineEvent) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: number) => void;
 }
 
 export default function EventEditSheet({
@@ -23,11 +23,11 @@ export default function EventEditSheet({
   onDelete,
 }: EventEditSheetProps) {
   const [title, setTitle] = useState(event?.title ?? "");
-  const [selectedIds, setSelectedIds] = useState<string[]>(
+  const [selectedIds, setSelectedIds] = useState<number[]>(
     event?.personIds ?? []
   );
 
-  function togglePerson(id: string) {
+  function togglePerson(id: number) {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );

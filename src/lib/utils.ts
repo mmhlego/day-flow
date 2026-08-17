@@ -1,7 +1,3 @@
-export function generateId(): string {
-  return crypto.randomUUID();
-}
-
 export function randomColor(): string {
   const colors = [
     "#EF4444", "#F97316", "#EAB308", "#22C55E",
@@ -54,4 +50,12 @@ export function isPast(dateStr: string): boolean {
 export function getCurrentTimeHHMM(): string {
   const now = new Date();
   return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+}
+
+export function getNextId(timeline: { nextId: number }): number {
+  return timeline.nextId;
+}
+
+export function incrementNextId(timeline: { nextId: number }): void {
+  timeline.nextId++;
 }

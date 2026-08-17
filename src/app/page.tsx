@@ -1,33 +1,36 @@
 "use client";
 
-import { useState, useCallback, useSyncExternalStore } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { loadTimelines } from "@/lib/db";
+import { Timeline } from "@/lib/types";
+import * as api from "@/lib/api";
 import { isPast, isToday, isTomorrow, formatDate } from "@/lib/utils";
 import NewTimelineSheet from "@/components/NewTimelineSheet";
 
-const empty: never[] = [];
-const subscribe = () => () => {};
-function getSnapshot() {
-  return typeof window !== "undefined" ? "client" : "server";
-}
-
 export default function Home() {
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const env = useSyncExternalStore(subscribe, getSnapshot, () => "server");
-  const isClient = env === "client";
+  const [timelines, setTimelines] = useState<Timeline[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const timelines = isClient
-    ? loadTimelines()
-        .slice()
-        .sort((a, b) => a.date.localeCompare(b.date))
-    : empty;
+  const refresh = useCallback(() => {
+    api.fetchTimelines().then((t) => {
+      setTimelines(t);
+      setLoading(false);
+    });
+  }, []);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   const handleCreated = useCallback(() => {
     setSheetOpen(false);
-    setRefreshKey((k) => k + 1);
-  }, []);
+    refresh();
+  }, [refresh]);
+
+  if (loading) {
+    return <div className="max-w-md mx-auto min-h-dvh bg-gray-950" />;
+  }
 
   return (
     <div className="max-w-md mx-auto min-h-dvh bg-gray-950">
@@ -38,24 +41,15 @@ export default function Home() {
           className="flex items-center justify-center w-10 h-10 rounded-full bg-indigo-500 text-white active:scale-95 transition-transform"
           aria-label="New timeline"
         >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
         </button>
       </header>
 
-      <main key={refreshKey} className="flex flex-col gap-3 px-4 pb-8">
-        {!isClient ? null : timelines.length === 0 ? (
+      <main className="flex flex-col gap-3 px-4 pb-8">
+        {timelines.length === 0 ? (
           <div className="flex flex-col items-center justify-center pt-32 text-center">
             <p className="text-gray-400 text-lg">No timelines yet</p>
             <button
@@ -72,8 +66,8 @@ export default function Home() {
             const tomorrow = isTomorrow(t.date);
             return (
               <Link
-                key={t.id}
-                href={`/${t.id}`}
+                key={t.date}
+                href={`/${t.date}`}
                 className={`block rounded-xl border p-4 transition-all active:scale-[0.98] ${
                   today
                     ? "border-l-4 border-l-indigo-500 border-gray-700 bg-gray-800"
@@ -81,9 +75,7 @@ export default function Home() {
                 } ${past ? "opacity-50 grayscale" : ""}`}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <span
-                    className={`text-xs font-medium ${today ? "text-indigo-400" : "text-gray-500"}`}
-                  >
+                  <span className={`text-xs font-medium ${today ? "text-indigo-400" : "text-gray-500"}`}>
                     {formatDate(t.date)}
                   </span>
                   {today && (
@@ -97,11 +89,7 @@ export default function Home() {
                     </span>
                   )}
                 </div>
-                <h3
-                  className={`text-base font-semibold truncate ${
-                    today ? "text-gray-100" : past ? "text-gray-400" : "text-gray-200"
-                  }`}
-                >
+                <h3 className={`text-base font-semibold truncate ${today ? "text-gray-100" : past ? "text-gray-400" : "text-gray-200"}`}>
                   {t.title}
                 </h3>
               </Link>

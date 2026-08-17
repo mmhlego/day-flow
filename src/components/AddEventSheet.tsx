@@ -8,7 +8,7 @@ import { Person } from "@/lib/types";
 interface AddEventSheetProps {
   open: boolean;
   onClose: () => void;
-  onAdd: (data: { time: string; title: string; personIds: string[] }) => void;
+  onAdd: (data: { time: string; title: string; personIds: number[] }) => void;
   people: Person[];
 }
 
@@ -20,9 +20,9 @@ export default function AddEventSheet({
 }: AddEventSheetProps) {
   const [time, setTime] = useState("");
   const [title, setTitle] = useState("");
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
-  function togglePerson(id: string) {
+  function togglePerson(id: number) {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
